@@ -8,7 +8,7 @@ class AppText extends StatelessWidget {
     required this.color,
     required this.fontWeight,
     required this.size,
-    this.overflow, this.maxLines,
+    this.overflow, this.maxLines, TextDecoration? decoration,
   });
 
   final String text;

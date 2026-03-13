@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -15,7 +16,8 @@ class AuthService {
       UserCredential userCredential = await _auth
           .createUserWithEmailAndPassword(email: email, password: password);
 
-      String uid = userCredential.user!.uid;
+      final user = userCredential.user!;
+      final uid = user.uid;
 
       await _firestore.collection('users').doc(uid).set({
         'uid': uid,
@@ -25,7 +27,11 @@ class AuthService {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      return "success";
+      await user.sendEmailVerification();
+
+      await _auth.signOut();
+
+      return "email_not_verified";
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {
         return "كلمة المرور ضعيفة جداً";
@@ -43,7 +49,18 @@ class AuthService {
     required String password,
   }) async {
     try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      final user = credential.user!;
+
+      if (!user.emailVerified) {
+        await _auth.signOut();
+        return "email_not_verified";
+      }
+
       return "success";
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
@@ -52,6 +69,23 @@ class AuthService {
         return "كلمة المرور غير صحيحة";
       }
       return e.message;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> resendVerificationEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      await credential.user!.sendEmailVerification();
+      await _auth.signOut();
+      return "success";
     } catch (e) {
       return e.toString();
     }
@@ -67,11 +101,64 @@ class AuthService {
             .get();
         return doc.data() as Map<String, dynamic>?;
       }
-    } catch (e) {}
+    } catch (_) {}
     return null;
+  }
+
+  Future<String?> resetPassword({required String email}) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+      return "success";
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        return "لا يوجد حساب مرتبط بهذا البريد الإلكتروني";
+      }
+      return e.message;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> signInWithGoogle() async {
+    try {
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) return "canceled";
+
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      UserCredential userCredential =
+          await _auth.signInWithCredential(credential);
+      User? user = userCredential.user;
+
+      if (user != null) {
+        DocumentSnapshot userDoc =
+            await _firestore.collection('users').doc(user.uid).get();
+
+        if (!userDoc.exists) {
+          await _firestore.collection('users').doc(user.uid).set({
+            'uid': user.uid,
+            'name': user.displayName ?? "No Name",
+            'email': user.email,
+            'phone': user.phoneNumber ?? "No Phone",
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      return "success";
+    } catch (e) {
+      return e.toString();
+    }
   }
 
   Future<void> logOut() async {
     await _auth.signOut();
+    await GoogleSignIn().signOut();
   }
 }

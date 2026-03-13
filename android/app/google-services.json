@@ -12,7 +12,20 @@
           "package_name": "com.example.week_tow"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "522107922874-mkepqcjagk33ao13837793sccteflbme.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.week_tow",
+            "certificate_hash": "0de6e3bf5c43e965330d3ddbb739e81051f3f30c"
+          }
+        },
+        {
+          "client_id": "522107922874-0pu339lr4fbbjno35a5hqrkqb4u4ab1f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAR177ofejBUvB6zztIU5Nq8AknIKcCwCs"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "522107922874-0pu339lr4fbbjno35a5hqrkqb4u4ab1f.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "522107922874-6mc3o9vuqo2c4lakliq1ge0jd8or16a5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.weekTow"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:week_tow/screens/auth_screens/email_verification_screen.dart';
 import 'package:week_tow/screens/auth_screens/widget/auth_field.dart';
 import 'package:week_tow/screens/widget/app_text.dart';
 import 'package:week_tow/theme/app_colors.dart';
@@ -108,11 +109,16 @@ class _RegisterState extends State<Register> {
                 SizedBox(height: 40),
                 BlocConsumer<AuthCubit, AuthState>(
                   listener: (context, state) {
-                    if (state is AuthSuccess) {
-                      ScaffoldMessenger.of(
+                    if (state is AuthEmailNotVerified) {
+                      Navigator.pushReplacement(
                         context,
-                      ).showSnackBar(SnackBar(content: Text(state.message)));
-                      Navigator.pop(context);
+                        MaterialPageRoute(
+                          builder: (context) => EmailVerificationScreen(
+                            email: state.email,
+                            password: passwordController.text.trim(),
+                          ),
+                        ),
+                      );
                     } else if (state is AuthError) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(state.errorMessage)),

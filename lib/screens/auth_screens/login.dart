@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:week_tow/screens/auth_screens/widget/auth_field.dart';
+import 'package:week_tow/screens/auth_screens/forgot_password_screen.dart';
 import 'package:week_tow/screens/widget/app_text.dart';
 import 'package:week_tow/theme/app_colors.dart';
 import 'package:week_tow/screens/auth_screens/register.dart';
@@ -70,7 +71,27 @@ class _LoginState extends State<Login> {
                   controller: passwordController,
                   isPassword: true,
                 ),
-                SizedBox(height: 40),
+                SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ForgotPasswordScreen(),
+                        ),
+                      );
+                    },
+                    child: AppText(
+                      text: "نسيت كلمة المرور؟",
+                      color: AppColors.red,
+                      fontWeight: FontWeight.bold,
+                      size: 14,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24),
                 BlocConsumer<AuthCubit, AuthState>(
                   listener: (context, state) {
                     if (state is AuthSuccess) {
@@ -141,6 +162,59 @@ class _LoginState extends State<Login> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 30),
+                const Row(
+                  children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Text("OR"),
+                    ),
+                    Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 30),
+                GestureDetector(
+                  onTap: () {
+                    context.read<AuthCubit>().signInWithGoogle();
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(20),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    width: double.infinity,
+                    height: 56,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.network(
+                          "https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png",
+                          height: 24,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.login, size: 24),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: AppText(
+                            text: "Continue with Google",
+                            color: AppColors.black,
+                            fontWeight: FontWeight.w600,
+                            size: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),

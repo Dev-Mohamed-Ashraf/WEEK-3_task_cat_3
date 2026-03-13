@@ -25,7 +25,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-
     _logoController = AnimationController(
       duration: const Duration(seconds: 1, milliseconds: 500),
       vsync: this,

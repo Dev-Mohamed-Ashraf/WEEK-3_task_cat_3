@@ -13,3 +13,8 @@ class AuthError extends AuthState {
   final String errorMessage;
   AuthError(this.errorMessage);
 }
+
+class AuthEmailNotVerified extends AuthState {
+  final String email;
+  AuthEmailNotVerified(this.email);
+}
